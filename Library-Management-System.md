@@ -16,7 +16,7 @@ Just recently, a new local library has opened in Ewing Township, NJ. However, th
 Our team has been tasked with creating this database in order to create a quick, convenient library experience. Our objective is to create a sustainable library database.
 
 ### Description of the desired end product, and the part you will develop for this class
-This database would be able to automate typical library tasks and activities such as borrowing books, keeping track of rentals (borrowers), and book information. This database would provide/help librarians/borrowers with rentals, book inventory, book information, and the like. There would be two interfaces to this database system: the librarian interface and the user interface. The librarian(s) would be responsible for adding and modifying new book inventories, book information, and borrowers (e.g. adding new members). Regarding books, the librarian would be able to check-in, reserve, and return books for the members. The borrowers would be able to search the database for books, check-in/out books, reserve, and renew books as well. Our database will give the option of renting either a physical or a digital copy of the book. When renting the digital copy of a particular book, the borrower would have a limited access time, and when the time is up, the borrower would no longer have access to the book, unless renewed. Regarding the database system itself, librarians and borrowers will be able to search for books by using their title, author, or genre. Librarians will also be able to see when every rental was checked out and when they are due back at the library, and borrowers will be able to see when their rentals are to be returned. Additionally, each book will have its own unique identification number, so it will be able to be located when needed. Overall, as stated above, this database system will be able to perform the normal daily activities/tasks of a library.
+This database would be able to automate typical library tasks and activities such as borrowing books, keeping track of rentals (borrowers), and book information. This database would provide/help librarians/borrowers with rentals, book inventory, book information, and the like. There would be two interfaces to this database system: the librarian interface and the user interface. The librarian(s) would be responsible for adding and modifying new book inventories, book information, and borrowers (e.g. adding new members). Regarding books, the librarian would be able to check-in, reserve, and return books for the members. The borrowers would be able to search the database for books, check-in/out books, reserve, and renew books as well. Our database will give the option of renting either a physical or a digital copy of the book. Regarding the database system itself, librarians and borrowers will be able to search for books by using their title, author, or genre through joining the database tables. By reserving a book, there would be a reserve date and an expiration date, when you would have to return the book. Additionally, each book will have its own unique identification number(whether it is physical or virtual), so it will be able to be located when needed. Overall, as stated above, this database system will be able to perform the normal daily activities/tasks of a library.
 
 ### Description of the importance and need for the module, and how it addresses the problem
 The importance of this database is that it will create a more convenient, user-friendly experience for the borrower and the librarian. It addresses the problem statement because it will help alleviate the pressure of having to keep up with the daily book inventory with only a pen and paper system. By moving library activities online, there will be less hassle to maintain and keep track of the library inventory.
@@ -43,13 +43,19 @@ We will back up a copy of the rental information of the books in the library eve
 In order to complete this database system, we would need to learn web programming (Python) in order to create a sufficient user interface. Also, we would need to learn how to create the tables and the relationships between entities, including attributes as well. Additionally, learning database languages, such as SQL, would be a necessity, in order to be able to successfully communicate with the database. 
 
 ### A diagrammatic representation of the system boundary that specifies what data you will model and which queries you will implement
-The data we would be representing is keeping track of book inventory and the borrowers who borrow them. Each book will have the following properties: title, author, genre, ISBN number, number of total copies in the library, and the number of available copies. If the rental books are overdue, reminders/notifications are sent to the borrower. Another aspect of data we can represent is enabling the borrower to see if a book is available or not. 
+The data we would be representing is keeping track of book inventory and the borrowers who borrow them. Each book will have the following properties: title, author, genre, ISBN number, and book/license ID number. If the rental books are overdue, reminders/notifications are sent to the borrower. Another aspect of data we can represent is enabling the borrower to see if a book is available or not.
 
-
-# Database Models
+# Database Model
 
 ## Entity-Relationship Diagram
 ![](https://i.imgur.com/yGFlNmb.png)
 
 ## Relational Schema
 ![](https://i.imgur.com/IkZP6m1.png)
+
+### Initial Database Size
+Currently, the approximate number of records would be roughly around two hundred books, depending on the number of users accessing the system.
+
+### Types and Average Number of Searches
+Types of searches include: book searches (physical and virtual), reserving books.
+Average number of searches: 150 per day.
