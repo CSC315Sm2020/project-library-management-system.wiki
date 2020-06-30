@@ -45,3 +45,11 @@ In order to complete this database system, we would need to learn web programmin
 ### A diagrammatic representation of the system boundary that specifies what data you will model and which queries you will implement
 The data we would be representing is keeping track of book inventory and the borrowers who borrow them. Each book will have the following properties: title, author, genre, ISBN number, number of total copies in the library, and the number of available copies. If the rental books are overdue, reminders/notifications are sent to the borrower. Another aspect of data we can represent is enabling the borrower to see if a book is available or not. 
 
+
+# Database Models
+
+## Entity-Relationship Diagram
+![](https://i.imgur.com/yGFlNmb.png)
+
+## Relational Schema
+![](https://i.imgur.com/IkZP6m1.png)
