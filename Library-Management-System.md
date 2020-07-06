@@ -48,10 +48,10 @@ The data we would be representing is keeping track of book inventory and the bor
 # Database Model
 
 ## Entity-Relationship Diagram
-![](https://i.imgur.com/yGFlNmb.png)
+![](https://i.imgur.com/pWF8hXR.png)
 
 ## Relational Schema
-![](https://i.imgur.com/IkZP6m1.png)
+![](https://i.imgur.com/SkiTYPD.png)
 
 ### Initial Database Size
 Currently, the approximate number of records would be roughly around two hundred books, depending on the number of users accessing the system.
