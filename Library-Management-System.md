@@ -72,6 +72,7 @@ This table is in First, Second, and Third Normal Form for the same reasons as li
 
 ### BOOK TABLE
 This table, in order to be in Second Normal Form, has to be split into two different tables. Since the author, title, virtual, and genre attributes were determined by the ISBN, they had to be moved to another table, where ISBN would become the primary key.
+
 ![](https://i.imgur.com/hZdooB9.png)
 
 ### BORROWS TABLE
