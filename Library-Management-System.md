@@ -45,6 +45,7 @@ In order to complete this database system, we would need to learn web programmin
 ### A diagrammatic representation of the system boundary that specifies what data you will model and which queries you will implement
 The data we would be representing is keeping track of book inventory and the borrowers who borrow them. Each book will have the following properties: title, author, genre, ISBN number, and book/license ID number. If the rental books are overdue, reminders/notifications are sent to the borrower. Another aspect of data we can represent is enabling the borrower to see if a book is available or not.
 
+
 # Database Model
 
 ## Entity-Relationship Diagram
@@ -59,3 +60,141 @@ Currently, the approximate number of records would be roughly around two hundred
 ### Types and Average Number of Searches
 Types of searches include: book searches (physical and virtual), reserving books.
 Average number of searches: 150 per day.
+
+
+# BCNF
+
+### CUSTOMER TABLE
+This table is in BCNF form. Firstly, there are no multivalued values and/or nested relationships, so the table is in First Normal Form. Secondly, there are no keys that are functionally dependent on just one primary key, i.e. Address and Phone # can rely on Name and CustomerID; therefore the table is in Second Normal Form. Thirdly, this table does not have any transitive dependencies, and there are no non-trivial functional dependencies, so this table is in Third Normal Form and BCNF.
+
+### LIBRARIAN TABLE
+This table is in First, Second, and Third Normal Form for the same reasons as listed above, (instead of CustomerID, it is LibrarianID). Additionally, this table is also in BCNF form because there are no functional dependencies that involve a primary key. 
+
+### BOOK TABLE
+This table, in order to be in Second Normal Form, has to be split into two different tables. Since the author, title, virtual, and genre attributes were determined by the ISBN, they had to be moved to another table, where ISBN would become the primary key.
+![](https://i.imgur.com/hZdooB9.png)
+
+### BORROWS TABLE
+This table is already in BCNF (and the other preceding forms as well) because there are no non primary keys that have a functional dependency. 
+
+### RESERVES TABLE
+This table is already in BCNF (and the other preceding forms as well) because there are no non primary keys that have a functional dependency.
+
+
+# Set of Queries
+
+CREATE TABLE customer (
+customer_id SERIAL PRIMARY KEY,
+name varchar(255) NOT NULL,
+address text NOT NULL,
+phone char(10) NOT NULL
+);
+
+CREATE TABLE librarian (
+employee_id SERIAL PRIMARY KEY,
+name varchar(255) NOT NULL,
+address text NOT NULL,
+phone char(10) NOT NULL
+);
+
+CREATE TABLE inventory (
+book_id SERIAL PRIMARY KEY,
+ISBN varchar(13) NOT NULL,
+FOREIGN KEY (ISBN)
+REFERENCES book (ISBN)
+);
+
+CREATE TABLE book (
+ISBN varchar(13) PRIMARY KEY,
+author text NOT NULL,
+title text NOT NULL,
+virtual BOOLEAN NOT NULL,
+genre text NOT NULL
+);
+
+CREATE TABLE borrows (
+customer_id int NOT NULL,
+book_id int NOT NULL ,
+rent_date DATE DEFAULT CURRENT_DATE,
+due_date DATE DEFAULT CURRENT_DATE + INTERVAL '15 days',
+FOREIGN KEY (customer_id),
+REFERENCES customer (customer_id),
+FOREIGN KEY (book_id),
+REFERENCES inventory (book_id) 
+);
+
+CREATE TABLE reserves (
+customer_id int NOT NULL,
+employee_id int NOT NULL,
+book_id int NOT NULL,
+reserve_date DATE DEFAULT CURRENT_DATE,
+expiration_date DATE DEFAULT CURRENT_DATE + INTEGER '3',
+FOREIGN KEY (customer_id)
+REFERENCES customer (customer_id),
+FOREIGN KEY (employee_id)
+REFERENCES librarian (employee_id),
+FOREIGN KEY (book_id)
+REFERENCES inventory (book_id)
+);
+
+INSERT INTO customer (name, address, phone)
+VALUES ('John Jones', '223 Asbury Ave, Ewing, NJ 08560', '8553613599');
+
+INSERT INTO customer (name, address, phone)
+VALUES ('Tim Smith', '23 West Ave, Ewing, NJ 08560', '8553313567');
+
+INSERT INTO librarian (name, address, phone)
+values ('James Blake', '123 Oak Ave, Ewing, NJ 08560', '7751234567');
+
+INSERT INTO librarian (name, address, phone)
+values ('Jon Peterson', '11 Chestnut Street, Ewing, NJ 08560', '7756789012');
+
+INSERT into inventory (isbn) VALUES ('9992223331235');
+
+INSERT into inventory (isbn) VALUES ('9992223331236');
+
+INSERT INTO book (ISBN, author, title, virtual, genre)
+VALUES ('9992243339879', 'Gish Jen', 'The Resisters', 'FALSE', 'History');
+
+INSERT INTO book (ISBN, author, title, virtual, genre)
+VALUES ('9992243339880', 'Andrew Kriwak', 'The Bear', 'TRUE', 'History');
+
+INSERT INTO book (ISBN, author, title, virtual, genre)
+VALUES ('9992243339887', 'John Lacester', 'The Wall', 'FALSE', 'History');
+
+INSERT INTO borrows (customer_id, book_id) 
+VALUES ('3', '27');
+
+INSERT INTO borrows (customer_id, book_id) 
+VALUES ('3', '35');
+
+INSERT INTO reserves (customer_id, employee_id, book_id)
+VALUES ('1', '1', '19');
+
+INSERT INTO reserves (customer_id, employee_id, book_id)
+VALUES ('4', '2', '32');
+
+UPDATE customer 
+SET name = ‘Jon B Peterson’, address = ‘11 Chestnut Street, Ewing, NJ 08560’, phone = ‘7756789012’ 
+WHERE customer_id = ‘<customer_id>’;
+
+UPDATE librarian
+SET name = ‘James C Blake’, address = ‘123 Oak Ave, Ewing, NJ 08560’, phone = ‘7751234567’ 
+WHERE librarian_id = ‘<librarian_id>’;
+
+UPDATE book SET isbn='9992223339889' WHERE isbn='999222333987';
+
+DELETE FROM reserves WHERE expiration_date < 'TODAY';
+
+DELETE FROM borrows WHERE customer_id='2' and book_id='11';
+
+### Finding which books are overdue
+SELECT name, title, due_date FROM book NATURAL JOIN inventory
+NATURAL JOIN borrows NATURAL JOIN customer
+WHERE due_date < 'TODAY';
+
+### Selecting titles/physical copies of books in the history genre
+SELECT title, book_id FROM book
+LEFT JOIN inventory ON book.isbn=inventory.isbn
+WHERE book.genre=’History’
+);
