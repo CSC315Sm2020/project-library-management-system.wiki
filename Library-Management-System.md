@@ -49,10 +49,10 @@ The data we would be representing is keeping track of book inventory and the bor
 # Database Model
 
 ## Entity-Relationship Diagram
-![](https://i.imgur.com/pWF8hXR.png)
+![](https://i.imgur.com/a6s50RL.png)
 
 ## Relational Schema
-![](https://i.imgur.com/SkiTYPD.png)
+![](https://i.imgur.com/7BF1N3a.png)
 
 ### Initial Database Size
 Currently, the approximate number of records would be roughly around two hundred books, depending on the number of users accessing the system.
@@ -90,7 +90,6 @@ name varchar(255) NOT NULL,
 address text NOT NULL,
 phone char(10) NOT NULL
 );
-
 CREATE TABLE librarian (
 employee_id SERIAL PRIMARY KEY,
 name varchar(255) NOT NULL,
@@ -114,6 +113,7 @@ genre text NOT NULL
 );
 
 CREATE TABLE borrows (
+borrow_id SERIAL PRIMARY KEY,
 customer_id int NOT NULL,
 book_id int NOT NULL ,
 rent_date DATE DEFAULT CURRENT_DATE,
@@ -125,6 +125,7 @@ REFERENCES inventory (book_id)
 );
 
 CREATE TABLE reserves (
+reserve_id SERIAL PRIMARY KEY
 customer_id int NOT NULL,
 employee_id int NOT NULL,
 book_id int NOT NULL,
@@ -163,17 +164,17 @@ VALUES ('9992243339880', 'Andrew Kriwak', 'The Bear', 'TRUE', 'History');
 INSERT INTO book (ISBN, author, title, virtual, genre)
 VALUES ('9992243339887', 'John Lacester', 'The Wall', 'FALSE', 'History');
 
-INSERT INTO borrows (customer_id, book_id) 
-VALUES ('3', '27');
+Customer 3 borrows 2 books
+INSERT INTO borrows (customer_id, book_id, rent_date)
+VALUES ('3', '27', '2020-09-07');
+INSERT INTO borrows (customer_id, book_id, rent_date)
+VALUES ('3', '35', '2020-07-21');
 
-INSERT INTO borrows (customer_id, book_id) 
-VALUES ('3', '35');
+INSERT INTO reserves (customer_id, employee_id, book_id, reserve_date)
+VALUES ('1', '1', '19', '2020-09-21');
 
-INSERT INTO reserves (customer_id, employee_id, book_id)
-VALUES ('1', '1', '19');
-
-INSERT INTO reserves (customer_id, employee_id, book_id)
-VALUES ('4', '2', '32');
+INSERT INTO reserves (customer_id, employee_id, book_id, reserve_date)
+VALUES ('4', '2', '32', '2020-08-23');
 
 UPDATE customer 
 SET name = ‘Jon B Peterson’, address = ‘11 Chestnut Street, Ewing, NJ 08560’, phone = ‘7756789012’ 
@@ -187,6 +188,7 @@ UPDATE book SET isbn='9992223339889' WHERE isbn='999222333987';
 
 DELETE FROM reserves WHERE expiration_date < 'TODAY';
 
+### Once customer returns book
 DELETE FROM borrows WHERE customer_id='2' and book_id='11';
 
 ### Finding which books are overdue
@@ -199,3 +201,31 @@ SELECT title, book_id FROM book
 LEFT JOIN inventory ON book.isbn=inventory.isbn
 WHERE book.genre=’History’
 );
+
+### Retrieves all rented books
+SELECT name,title FROM book NATURAL JOIN inventory
+NATURAL JOIN borrows NATURAL JOIN customer;
+
+### If user checks genre history that is not borrowed or reserved
+SELECT inventory.book_id, book.title,
+book.genre FROM borrows
+RIGHT JOIN inventory ON borrows.book_id=inventory.book_id
+NATURAL JOIN book
+WHERE genre='History' AND borrows.book_id IS NULL AND inventory.book_id NOT IN
+(SELECT book_id FROM reserves);
+
+### Retrieve all available virtual books available
+SELECT inventory.book_id, book.title, book.virtual,
+book.genre FROM borrows
+RIGHT JOIN inventory ON borrows.book_id=inventory.book_id
+NATURAL JOIN book
+WHERE book.virtual=TRUE AND borrows.book_id IS null AND inventory.book_id NOT IN
+(select book_id from reserves);
+
+### Retrieve virtual books available, grouped by genre
+SELECT book.genre, count(*) FROM borrows
+RIGHT JOIN inventory ON borrows.book_id=inventory.book_id
+NATURAL JOIN book
+WHERE book.virtual=TRUE and borrows.book_id IS NULL AND inventory.book_id NOT IN
+(SELECT book_id FROM reserves) GROUP BY book.genre;
+
